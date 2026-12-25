@@ -37,6 +37,7 @@ namespace Diodon
         private Peas.ExtensionSet extension_set;
         private Peas.Engine peas_engine;
         private ClipboardMenu recent_menu = null;
+        private HistoryWindow? history_window = null;
         private HashTable<string,string> command_descriptions;
         private List<Gtk.MenuItem> static_recent_menu_items;
         private GLib.Regex _filter_pattern = null;
@@ -535,8 +536,15 @@ namespace Diodon
                 recent_menu.destroy_menu();
             }
 
+            if(history_window != null) {
+                history_window.destroy_window();
+                history_window = null;
+            }
+
             recent_menu = new ClipboardMenu(this, items, static_recent_menu_items,
                                             storage.is_privacy_mode_enabled(), error);
+            history_window = new HistoryWindow(this, items, static_recent_menu_items,
+                                               storage.is_privacy_mode_enabled(), error);
             on_recent_menu_changed(recent_menu);
         }
 
@@ -579,7 +587,9 @@ namespace Diodon
          */
         public void show_history()
         {
-            recent_menu.show_menu();
+            if(history_window != null) {
+                history_window.show_window();
+            }
         }
 
         /**
