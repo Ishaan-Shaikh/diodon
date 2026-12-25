@@ -42,6 +42,7 @@ namespace Diodon
     {
         private Controller controller;
         private Gtk.ListBox list_box;
+        private Gtk.ScrolledWindow scrolled_window;
         private int row_count = 0;
 
         public HistoryWindow(Controller controller, List<IClipboardItem> items,
@@ -60,10 +61,10 @@ namespace Diodon
             list_box.key_press_event.connect(on_key_pressed);
             key_press_event.connect(on_key_pressed);
 
-            Gtk.ScrolledWindow scrolled = new Gtk.ScrolledWindow(null, null);
-            scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
-            scrolled.add(list_box);
-            add(scrolled);
+            scrolled_window = new Gtk.ScrolledWindow(null, null);
+            scrolled_window.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC);
+            scrolled_window.add(list_box);
+            add(scrolled_window);
 
             if(error != null) {
                 add_message_row(wrap_label(error));
@@ -96,8 +97,6 @@ namespace Diodon
                 hide();
                 return true;
             });
-
-            show_all();
         }
 
         private void append_clipboard_item(IClipboardItem item)
@@ -167,8 +166,11 @@ namespace Diodon
         public void show_window()
         {
             show_all();
-            if(list_box.get_selected_row() == null) {
+            Gtk.ListBoxRow? selected = list_box.get_selected_row();
+            if(selected == null) {
                 select_first();
+            } else {
+                scroll_to_row(selected);
             }
             present();
             list_box.grab_focus();
@@ -185,7 +187,7 @@ namespace Diodon
             for(int i = 0; i < row_count; i++) {
                 Gtk.ListBoxRow? row = list_box.get_row_at_index(i);
                 if(row != null && row.get_sensitive()) {
-                    list_box.select_row(row);
+                    select_row(row);
                     return;
                 }
             }
@@ -203,9 +205,31 @@ namespace Diodon
             for(int i = index + delta; i >= 0 && i < row_count; i += delta) {
                 Gtk.ListBoxRow? row = list_box.get_row_at_index(i);
                 if(row != null && row.get_sensitive()) {
-                    list_box.select_row(row);
+                    select_row(row);
                     return;
                 }
+            }
+        }
+
+        private void select_row(Gtk.ListBoxRow row)
+        {
+            list_box.select_row(row);
+            scroll_to_row(row);
+        }
+
+        private void scroll_to_row(Gtk.ListBoxRow row)
+        {
+            Gtk.Allocation allocation;
+            row.get_allocation(out allocation);
+
+            Gtk.Adjustment adjustment = scrolled_window.get_vadjustment();
+            double value = adjustment.get_value();
+            double page_size = adjustment.get_page_size();
+
+            if(allocation.y < value) {
+                adjustment.set_value(allocation.y);
+            } else if(allocation.y + allocation.height > value + page_size) {
+                adjustment.set_value(allocation.y + allocation.height - page_size);
             }
         }
 
