@@ -15,7 +15,7 @@ version="$(meson introspect "$build_dir" --projectinfo |
 if [ -n "${DEB_VERSION:-}" ]; then
     deb_version="$DEB_VERSION"
 elif [ -n "${UBUNTU_VERSION:-}" ]; then
-    deb_version="${version}+cinnamon3-1~ubuntu${UBUNTU_VERSION}"
+    deb_version="${version}+cinnamon3-1.ubuntu${UBUNTU_VERSION}"
 else
     deb_version="${version}+cinnamon3-1"
 fi

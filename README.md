@@ -35,9 +35,12 @@ release.
 Use the Ubuntu 24.04 package on Ubuntu 24.04 / Linux Mint 22, and the Ubuntu
 26.04 package on Ubuntu 26.04 / Linux Mint 27:
 
-    sudo apt install ./diodon_*~ubuntu24.04*_amd64.deb
+    sudo apt install ./diodon_*ubuntu24.04*_amd64.deb
     # or
-    sudo apt install ./diodon_*~ubuntu26.04*_amd64.deb
+    sudo apt install ./diodon_*ubuntu26.04*_amd64.deb
+
+GitHub may replace `~` with `.` in release asset filenames, so use a
+wildcard or tab completion instead of copying a literal `~` filename.
 
 The package replaces the distribution's `libdiodon0`, `gir1.2-diodon-1.0`,
 and `diodon-dev` packages, so `apt` can upgrade cleanly from the distro
