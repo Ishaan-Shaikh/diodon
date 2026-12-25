@@ -12,8 +12,21 @@ fi
 
 version="$(meson introspect "$build_dir" --projectinfo |
     python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')"
-deb_version="${DEB_VERSION:-${version}+cinnamon2-1}"
+if [ -n "${DEB_VERSION:-}" ]; then
+    deb_version="$DEB_VERSION"
+elif [ -n "${UBUNTU_VERSION:-}" ]; then
+    deb_version="${version}+cinnamon3-1~ubuntu${UBUNTU_VERSION}"
+else
+    deb_version="${version}+cinnamon3-1"
+fi
 arch="$(dpkg --print-architecture)"
+
+if dpkg-query -W -f='${Status}' libpeas-1.0-1 2>/dev/null |
+    grep -q 'install ok installed'; then
+    libpeas_dep="libpeas-1.0-1"
+else
+    libpeas_dep="libpeas-1.0-0"
+fi
 
 stage_dir="$(mktemp -d)"
 trap 'rm -rf "$stage_dir"' EXIT
@@ -33,7 +46,7 @@ Priority: optional
 Architecture: ${arch}
 Maintainer: Ishaan Shaikh <ishaanren273@gmail.com>
 Installed-Size: ${installed_size}
-Depends: libc6, libglib2.0-0 | libglib2.0-0t64, libgtk-3-0 | libgtk-3-0t64, libpeas-1.0-0 | libpeas-1.0-1, libx11-6, libxtst6, libzeitgeist-2.0-0, libayatana-appindicator3-1
+Depends: libc6, libglib2.0-0 | libglib2.0-0t64, libgtk-3-0 | libgtk-3-0t64, ${libpeas_dep}, libx11-6, libxtst6, libzeitgeist-2.0-0, libayatana-appindicator3-1
 Provides: libdiodon0 (= ${deb_version}), gir1.2-diodon-1.0 (= ${deb_version})
 Conflicts: libdiodon0, gir1.2-diodon-1.0, diodon-dev
 Replaces: libdiodon0, gir1.2-diodon-1.0, diodon-dev

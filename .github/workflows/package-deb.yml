@@ -12,8 +12,12 @@ permissions:
 
 jobs:
   deb:
-    name: Build .deb package
-    runs-on: ubuntu-24.04
+    name: Build .deb (Ubuntu ${{ matrix.ubuntu-version }})
+    runs-on: ubuntu-${{ matrix.ubuntu-version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu-version: ['24.04', '26.04']
     steps:
       - uses: actions/checkout@v4
 
@@ -48,6 +52,8 @@ jobs:
         run: NO_AT_BRIDGE=1 meson test -C builddir --print-errorlogs
 
       - name: Build Debian package
+        env:
+          UBUNTU_VERSION: ${{ matrix.ubuntu-version }}
         run: .github/scripts/build-deb.sh
 
       - name: Inspect Debian package
@@ -58,13 +64,25 @@ jobs:
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
         with:
-          name: diodon-deb
+          name: diodon-deb-ubuntu-${{ matrix.ubuntu-version }}
           path: dist/*.deb
           if-no-files-found: error
 
-      - name: Attach .deb to GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    name: Attach packages to GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: deb
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download .deb artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: diodon-deb-ubuntu-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Attach .deb packages to GitHub release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.deb
+          files: release-assets/*.deb
           generate_release_notes: true

@@ -25,14 +25,19 @@ This fork adds a lightweight history window and reliable automatic paste for Cin
 
 ### Prebuilt .deb packages from GitHub Actions
 
-Every push builds a Debian package on Ubuntu 24.04 and uploads it as the
-`diodon-deb` artifact. Open the repository's **Actions** tab, select the latest
-**Build Debian package** run, and download the artifact. Pushing a `v*` tag
-also attaches the `.deb` directly to a GitHub release.
+Every push builds Debian packages on Ubuntu 24.04 and Ubuntu 26.04 and
+uploads them as the `diodon-deb-ubuntu-24.04` and `diodon-deb-ubuntu-26.04`
+artifacts. Open the repository's **Actions** tab, select the latest
+**Build Debian package** run, and download the artifact matching your system.
+Pushing a `v*` tag also attaches both `.deb` files directly to a GitHub
+release.
 
-On Ubuntu 24.04, Linux Mint 22, or newer, install the downloaded package with:
+Use the Ubuntu 24.04 package on Ubuntu 24.04 / Linux Mint 22, and the Ubuntu
+26.04 package on Ubuntu 26.04 / Linux Mint 27:
 
-    sudo apt install ./diodon_*_amd64.deb
+    sudo apt install ./diodon_*~ubuntu24.04*_amd64.deb
+    # or
+    sudo apt install ./diodon_*~ubuntu26.04*_amd64.deb
 
 The package replaces the distribution's `libdiodon0`, `gir1.2-diodon-1.0`,
 and `diodon-dev` packages, so `apt` can upgrade cleanly from the distro
