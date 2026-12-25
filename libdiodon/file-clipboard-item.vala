@@ -167,15 +167,14 @@ namespace Diodon
 	     */
         public Icon get_icon()
         {
-            const string FILE_ATTRS =
-              FileAttribute.THUMBNAIL_PATH;
-
             // icon of first file is used
             string mime_type = get_mime_type();
             string[] uris = convert_to_uris(_paths);
             File file = File.new_for_uri(uris[0]);
             try {
-                FileInfo info = file.query_info(FILE_ATTRS, 0);
+                FileInfo info = file.query_info(
+                    FileAttribute.STANDARD_ICON + "," +
+                    FileAttribute.THUMBNAIL_PATH, 0);
                 Icon icon = info.get_icon();
                 string thumbnail_path = info.get_attribute_byte_string(FileAttribute.THUMBNAIL_PATH);
                 if(thumbnail_path != null) {
