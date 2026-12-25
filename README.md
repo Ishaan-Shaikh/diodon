@@ -10,6 +10,17 @@ Aiming to be the best integrated clipboard manager for the Unity desktop.
 
 For more details read this [blog post](https://esite.ch/2026/07/a-little-bit-about-diodon-and-its-future/).
 
+## Cinnamon Wayland changes
+
+This fork adds a lightweight history window and reliable automatic paste for Cinnamon 6.8 Wayland / XWayland sessions:
+
+- The hotkey opens clipboard history in a normal `Gtk.Window` with a `Gtk.ListBox`, in addition to keeping the indicator's original `Gtk.Menu` history.
+- Use Up/Down or `j`/`k` to move through history.
+- Press Enter on an item to copy it, close the history window, and paste it automatically when the `instant-paste` setting is enabled and a focused application window can accept input.
+- Press Escape to close the history window without copying or pasting.
+- History includes Clear, Preferences, and Quit actions.
+- Clipboard capture stays on X11/XWayland. On Cinnamon Wayland, paste key events are sent through Cinnamon's compositor-side virtual keyboard so automatic paste reaches both native Wayland and XWayland applications.
+
 ## Installing
 
 For Ubuntu based distributes there is an official [stable PPA](https://launchpad.net/~diodon-team/+archive/stable).
