@@ -1,0 +1,70 @@
+name: Build Debian package
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    name: Build .deb package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes \
+                at-spi2-core \
+                desktop-file-utils \
+                gettext \
+                gobject-introspection \
+                libayatana-appindicator3-dev \
+                libgirepository1.0-dev \
+                libglib2.0-dev \
+                libgtk-3-dev \
+                libpeas-dev \
+                libxtst-dev \
+                libzeitgeist-2.0-dev \
+                meson \
+                ninja-build \
+                pkg-config \
+                valac \
+                xvfb
+
+      - name: Configure
+        run: meson setup builddir --prefix=/usr --buildtype=release
+
+      - name: Build
+        run: ninja -C builddir
+
+      - name: Test
+        run: NO_AT_BRIDGE=1 meson test -C builddir --print-errorlogs
+
+      - name: Build Debian package
+        run: .github/scripts/build-deb.sh
+
+      - name: Inspect Debian package
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb | head -40
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diodon-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+      - name: Attach .deb to GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb
+          generate_release_notes: true

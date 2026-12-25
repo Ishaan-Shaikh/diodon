@@ -1,5 +1,6 @@
 _build_
 builddir
+dist
 *.pyc
 *.swp
 .lock-waf*

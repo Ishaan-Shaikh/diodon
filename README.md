@@ -23,6 +23,27 @@ This fork adds a lightweight history window and reliable automatic paste for Cin
 
 ## Installing
 
+### Prebuilt .deb packages from GitHub Actions
+
+Every push builds a Debian package on Ubuntu 24.04 and uploads it as the
+`diodon-deb` artifact. Open the repository's **Actions** tab, select the latest
+**Build Debian package** run, and download the artifact. Pushing a `v*` tag
+also attaches the `.deb` directly to a GitHub release.
+
+On Ubuntu 24.04, Linux Mint 22, or newer, install the downloaded package with:
+
+    sudo apt install ./diodon_*_amd64.deb
+
+Restart any running Diodon instance after installation:
+
+    pkill -x diodon
+
+To uninstall it later:
+
+    sudo apt remove diodon
+
+### Official package
+
 For Ubuntu based distributes there is an official [stable PPA](https://launchpad.net/~diodon-team/+archive/stable).
 
     sudo add-apt-repository ppa:diodon-team/stable
