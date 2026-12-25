@@ -289,9 +289,7 @@ namespace Diodon
                     // Give the window manager a moment to return focus to
                     // the previously active window before sending paste keys.
                     Timeout.add(100, () => {
-                        if(Utility.has_active_window()) {
-                            execute_paste(item);
-                        }
+                        execute_paste(item);
                         return false;
                     });
                 }

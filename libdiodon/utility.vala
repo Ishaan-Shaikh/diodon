@@ -109,20 +109,6 @@ namespace Diodon
         }
 
         /**
-         * Check whether there is currently an active window available to
-         * receive a paste key event.
-         *
-         * @return true if an active window exists; otherwise false
-         */
-        public static bool has_active_window()
-        {
-            Gdk.error_trap_push();
-            X.Window window = get_active_window();
-            Gdk.error_trap_pop_ignored();
-            return window != X.None;
-        }
-
-        /**
          * Helper method performing given accelerator on current active
          * window.
          *
