@@ -12,7 +12,7 @@ fi
 
 version="$(meson introspect "$build_dir" --projectinfo |
     python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')"
-deb_version="${DEB_VERSION:-${version}+cinnamon1-1}"
+deb_version="${DEB_VERSION:-${version}+cinnamon2-1}"
 arch="$(dpkg --print-architecture)"
 
 stage_dir="$(mktemp -d)"
@@ -34,6 +34,9 @@ Architecture: ${arch}
 Maintainer: Ishaan Shaikh <ishaanren273@gmail.com>
 Installed-Size: ${installed_size}
 Depends: libc6, libglib2.0-0 | libglib2.0-0t64, libgtk-3-0 | libgtk-3-0t64, libpeas-1.0-0 | libpeas-1.0-1, libx11-6, libxtst6, libzeitgeist-2.0-0, libayatana-appindicator3-1
+Provides: libdiodon0 (= ${deb_version}), gir1.2-diodon-1.0 (= ${deb_version})
+Conflicts: libdiodon0, gir1.2-diodon-1.0, diodon-dev
+Replaces: libdiodon0, gir1.2-diodon-1.0, diodon-dev
 Description: lightweight GTK+ clipboard manager
  Diodon is a lightweight clipboard manager for Linux written in Vala.
  It integrates with the system tray and stores clipboard history using
@@ -73,6 +76,8 @@ fi
 
 exit 0
 EOF
+
+printf '/etc/xdg/autostart/diodon-autostart.desktop\n' > "$stage_dir/DEBIAN/conffiles"
 
 chmod 0755 "$stage_dir/DEBIAN/postinst" "$stage_dir/DEBIAN/postrm"
 

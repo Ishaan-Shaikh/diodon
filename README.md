@@ -34,7 +34,9 @@ On Ubuntu 24.04, Linux Mint 22, or newer, install the downloaded package with:
 
     sudo apt install ./diodon_*_amd64.deb
 
-Restart any running Diodon instance after installation:
+The package replaces the distribution's `libdiodon0`, `gir1.2-diodon-1.0`,
+and `diodon-dev` packages, so `apt` can upgrade cleanly from the distro
+version. Restart any running Diodon instance after installation:
 
     pkill -x diodon
 
