@@ -247,9 +247,13 @@ namespace Diodon
 
             switch(history_row.action) {
                 case HistoryAction.ITEM:
-                    hide();
                     if(history_row.checksum != null) {
-                        controller.select_item_by_checksum.begin(history_row.checksum);
+                        controller.select_item_by_checksum_with_callback.begin(
+                            history_row.checksum,
+                            () => { hide(); }
+                        );
+                    } else {
+                        hide();
                     }
                     break;
                 case HistoryAction.STATIC:

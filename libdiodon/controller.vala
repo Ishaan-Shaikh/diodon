@@ -21,6 +21,8 @@
 
 namespace Diodon
 {
+    public delegate void AfterCopyCallback();
+
     /**
      * The controller is responsible to interact with all managers and views
      * passing on information between such and storing the application state
@@ -249,6 +251,19 @@ namespace Diodon
         }
 
         /**
+         * Select a clipboard item by checksum, run the given callback after
+         * copying it, and then paste if there is an active target window.
+         */
+        public async void select_item_by_checksum_with_callback(string checksum,
+            AfterCopyCallback after_copy)
+        {
+            IClipboardItem item = yield storage.get_item_by_checksum(checksum);
+            if(item != null) {
+                yield select_item_with_callback(item, after_copy);
+            }
+        }
+
+        /**
          * Select clipboard item. Discouraged to use as it usually means to hold
          * a complete item in memory before selecting it. See select_item_checksum
          * for an alternative.
@@ -257,12 +272,30 @@ namespace Diodon
          */
         public async void select_item(IClipboardItem item)
         {
+            yield select_item_with_callback(item, null);
+        }
+
+        private async void select_item_with_callback(IClipboardItem item,
+            AfterCopyCallback? after_copy)
+        {
             yield storage.select_item(item, configuration.use_clipboard,
                 configuration.use_primary);
 
             on_select_item(item);
 
-            if(configuration.instant_paste) {
+            if(after_copy != null) {
+                after_copy();
+                if(configuration.instant_paste) {
+                    // Give the window manager a moment to return focus to
+                    // the previously active window before sending paste keys.
+                    Timeout.add(100, () => {
+                        if(Utility.has_active_window()) {
+                            execute_paste(item);
+                        }
+                        return false;
+                    });
+                }
+            } else if(configuration.instant_paste) {
                 execute_paste(item);
             }
         }
