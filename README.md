@@ -25,6 +25,7 @@ This fork adds a lightweight history window and reliable automatic paste for Cin
 
 ### Prebuilt .deb packages from GitHub Actions
 
+For Linux Mint Cinnamon, download and install: diodon_*ubuntu26.04*_amd64.deb
 Every push builds Debian packages on Ubuntu 24.04 and Ubuntu 26.04 and
 uploads them as the `diodon-deb-ubuntu-24.04` and `diodon-deb-ubuntu-26.04`
 artifacts. Open the repository's **Actions** tab, select the latest
